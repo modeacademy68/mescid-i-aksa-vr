@@ -1,0 +1,25 @@
+Mescid-i Aksa VR Gezi — web sürümü
+
+Bu klasörün tamamı herhangi bir statik web sunucusuna olduğu gibi yüklenebilir (Plesk, GitHub Pages, Netlify vb.).
+Sunucu tarafı kod yok. Toplam ~56 MB. Tüm dosyalar pakette; CDN veya başka bir dış kaynağa bağlı değildir.
+
+ÖNEMLİ: VR (WebXR) yalnızca HTTPS adresinde çalışır. http:// adresinde sayfa açılır ama "VR'a Gir" düğmesi çıkmaz.
+
+Kullanım:
+- Açılışta giriş ekranı gelir: "Geziye Başla" (ekranda) veya "VR Gözlükle Gez" (Meta Quest tarayıcısında görünür).
+- Üst çubuk: otomatik rehberli gezi (anlatım bitince sonraki durak), altyazı, Harem-i Şerif haritası, ses, tam ekran, VR, yardım.
+- Alt şerit: 17 durağın küçük resimleri; tıklayınca o durağa gidilir. Haritadaki numaralar da tıklanabilir.
+- Bilgisayar: sürükle = etrafa bak, tekerlek/çift tık = yakınlaş, ← → durak, M altyazı, H harita, F tam ekran, A otomatik gezi, ? yardım.
+- Telefon/tablet: parmakla sürükle, iki parmakla yakınlaş.
+- Meta Quest (VR): B/Y veya tetik = sonraki, A/X = önceki, kavrama (grip) = metni gizle/göster, çubuk yukarı/aşağı = göz yüksekliği.
+- Altyazı, anlatıcı konuştukça kelime kelime belirginleşir. Bir süre dokunulmazsa menüler kendiliğinden gizlenir, görüntü yavaşça döner.
+
+İçerik:
+  index.html      uygulama
+  lib/            three.js 0.170 (MIT lisansı, pakete dahil — dış bağlantı yok)
+  .htaccess       Apache/Plesk: http→https yönlendirme, önbellek ayarı (gizli dosya; FTP'de görünmeyebilir)
+  duraklar.json   duraklar: ad, anlatım metni, ses, ortam sesi, ufuk, duvar (sahne ölçeği, metre)
+  img_mono/       360° panoramalar (5760×2880)
+  img_kucuk/      durak küçük resimleri, giriş ekranı kapağı, paylaşım görseli (paylas.jpg)
+  ses/            anlatım (ElevenLabs Eleven v4, ses: Emrullah Uzun)
+  sfx/, muzik/    ortam sesleri, adım, fon müziği

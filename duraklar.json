@@ -1,0 +1,211 @@
+[
+ {
+  "id": "S00",
+  "ad": "Kudüs'e Bakış",
+  "ses": "S00.mp3",
+  "metin": "Dünyanın en eski şehirlerinden birinin üzerindeyiz. Kudüs... Güneş yeni doğuyor. Ve şehrin kalbinde altın bir kubbe parlamaya başlıyor. Bugün seni Mescid-i Aksa'da gezdireceğim. Hazırsan inelim.",
+  "ufuk": 0.5,
+  "ortam": "sehir.mp3",
+  "duvar": 30
+ },
+ {
+  "id": "S01",
+  "ad": "Burak Duvarı",
+  "ses": "S01.mp3",
+  "metin": "Şu an Harem-i Şerif'in batı duvarının dibindeyiz. Başını kaldır. Şu dev taş bloklara bak. Duvarın bu bölümü Burak Duvarı olarak bilinir. Adını, miraç gecesi Sevgili Peygamberimizi taşıma şerefine nâil olan Burak'tan alır. Yahudiler bu duvara Ağlama Duvarı der.",
+  "ufuk": 0.5,
+  "ortam": "sehir.mp3",
+  "duvar": 12
+ },
+ {
+  "id": "S02D",
+  "ad": "Zincir Kapısı (Dışarıdan)",
+  "ses": "S02D.mp3",
+  "metin": "Önümüzdeki kapı Zincir Kapısı. Mescid-i Aksa'nın en eski kapılarından biri.",
+  "ufuk": 0.5,
+  "ortam": "sehir.mp3",
+  "duvar": 9,
+  "yakin": [
+   [
+    0.33,
+    0.68,
+    0.64
+   ]
+  ],
+  "geri": [
+   0.5,
+   1.5
+  ],
+  "genis": 1.25
+ },
+ {
+  "id": "S02",
+  "ad": "Zincir Kapısı (İçeriden)",
+  "ses": "S02.mp3",
+  "metin": "Ve şimdi... İçerideyiz. Mescid-i Aksa tek bir cami değildir. İçinde camiler, medreseler, kubbeler ve sebiller bulunan yüz kırk dört dönümlük mukaddes bir alandır. Peygamber Efendimiz, sallallahu aleyhi ve sellem, miraç gecesi burayı şereflendirmiştir.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 25
+ },
+ {
+  "id": "S03",
+  "ad": "Kasımpaşa Şadırvanı",
+  "ses": "S03.mp3",
+  "metin": "Mescid-i Aksa'ya gelenler asırlardır burada abdest alırlar. Bu nâdide eser, Osmanlı Dönemi'nde yapılmış Kasımpaşa Şadırvanı.",
+  "ufuk": 0.5,
+  "ortam": "su.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S04",
+  "ad": "Kayıtbay Sebili",
+  "ses": "S04.mp3",
+  "metin": "Başını kaldır. Taş kubbedeki şu ince, estetik işçiliğe bak. Burası, Memluk Sultanı Kayıtbay'ın yaptırdığı sebil. Merhum Sultan İkinci Abdülhamid Han Dönemi'nde restore edildiği için Hamidiye Sebili diye de anılır.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 16
+ },
+ {
+  "id": "S05",
+  "ad": "Medreseler",
+  "ses": "S05.mp3",
+  "metin": "Etrafımızda sıralanan bu taş binalar medreselerdir. Memlukler ve Osmanlılar Dönemi'nde inşa edildi. Mescid-i Aksa, asırlar boyunca hem mübarek bir mabet hem de muhteşem bir ilim merkeziydi.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 22
+ },
+ {
+  "id": "S06",
+  "ad": "Platforma Çıkış",
+  "ses": "S06.mp3",
+  "metin": "Merdivenlerden basamak basamak yukarı çıkıyoruz. Şimdi kemerlerin arasından, dikkatlice önüne bak.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S07",
+  "ad": "Miraç ve Nebi Kubbeleri",
+  "ses": "S07.mp3",
+  "metin": "İşte platformdayız. Mermer sütunlu yapı. Miraç Kubbesi. Peygamber Efendimizin miraca yükselişinin bir hatırası olarak inşa edilmiştir. Hemen yanındaki açık kubbe ise Nebi Kubbesi. Emeviler Dönemi'nde inşa edilmiştir.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 25
+ },
+ {
+  "id": "S08",
+  "ad": "Kubbetüssahra",
+  "ses": "S08.mp3",
+  "metin": "Ve karşımızda Kubbetüssahra. Çinilere dikkat et. Bu yapı, Emevi halifesi Abdülmelik bin Mervan Dönemi'nde inşa edilmiştir. İslam mimarisinin günümüze ulaşan en eski ve en muhteşem eserlerinden biridir. Sekizgen gövdeyi süsleyen çiniler, Kanuni Sultan Süleyman Dönemi'nde yenilenmiştir.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 25
+ },
+ {
+  "id": "S09",
+  "ad": "Silsile Kubbesi",
+  "ses": "S09.mp3",
+  "metin": "Doğu kapısına geldik. Kapının yanındaki yanları açık bu zarif yapı Silsile Kubbesi. Onu da Abdülmelik bin Mervan yaptırmıştır.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S10",
+  "ad": "Kubbetüssahra'nın İçi",
+  "ses": "S10.mp3",
+  "metin": "Başını kaldır. İşte altın yaldızlı mozaikler ve hat yazıları... On üç asırdır bu kubbeyi süslüyor. Peygamber Efendimiz, sallallahu aleyhi ve sellem, bir gece Mescid-i Haram'dan burayı, Mescid-i Aksa'yı teşrif etti ve buradan göklere yükseldi. Bu olaya İsra ve Miraç denir.",
+  "ufuk": 0.5,
+  "ortam": "ic.mp3",
+  "duvar": 10,
+  "yakin": [
+   [
+    0.05,
+    0.125,
+    0.759
+   ],
+   [
+    0.865,
+    0.94,
+    0.759
+   ],
+   [
+    0.125,
+    0.19,
+    0.678
+   ],
+   [
+    0.81,
+    0.865,
+    0.678
+   ]
+  ],
+  "alcal": 0.3
+ },
+ {
+  "id": "S12",
+  "ad": "Güney Merdivenleri",
+  "ses": "S12.mp3",
+  "metin": "Güney kapısından çıktık. Merdivenlerin aşağısında, karşıda gri kubbeli yapıyı görüyor musun? Oraya gidiyoruz.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S13",
+  "ad": "Servi ve Zeytinler Arasında",
+  "ses": "S13.mp3",
+  "metin": "Servi ve zeytin ağaçlarının arasında bir şeyi hatırla: Mescid-i Aksa! Müslümanların ilk kıblesi! Kur'an-ı Kerim, İsra suresinin ilk ayetinde, Mescid-i Aksa'nın çevresinin bereketli kılındığını bildirir.",
+  "ufuk": 0.5,
+  "ortam": "avlu.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S14A",
+  "ad": "Kıble Mescidi",
+  "ses": "S14A.mp3",
+  "metin": "İşte Kıble Mescidi. Aksa Camii olarak da bilinir. Abdülmelik bin Mervan tarafından inşasına başlanmış, oğlu Velid tarafından tamamlanmıştır.",
+  "ufuk": 0.5,
+  "ortam": "su.mp3",
+  "duvar": 20
+ },
+ {
+  "id": "S14B",
+  "ad": "Kıble Mescidi'nin İçi",
+  "ses": "S14B.mp3",
+  "metin": "Bu mabette asırlardır namaz kılınıyor. Önümüzdeki mihrap; güneye, Kâbe'ye doğru bakar.",
+  "ufuk": 0.5,
+  "ortam": "ic.mp3",
+  "duvar": 10,
+  "yakin": [
+   [
+    0.3,
+    0.36,
+    0.738
+   ],
+   [
+    0.755,
+    0.83,
+    0.75
+   ]
+  ]
+ },
+ {
+  "id": "S16",
+  "ad": "Gün Batımı",
+  "ses": "S16.mp3",
+  "metin": "Son bir kez etrafına bak. Güneş batarken, altın kubbe bir kez daha parlıyor.",
+  "ufuk": 0.5,
+  "ortam": "aksam.mp3",
+  "duvar": 30
+ },
+ {
+  "id": "S00",
+  "ad": "Kapanış",
+  "ses": "S17.mp3",
+  "metin": "Peygamber Efendimiz; Mescid-i Haram, Mescid-i Nebevi ve Mescid-i Aksa'yı ziyaret için yola çıkılacak üç mescit olarak bildirmiştir. Mescid-i Aksa; ilk kıblemiz, miracın kapısı ve hepimizin ortak mirasıdır. Gezimiz burada bitti. Ama bu mekânı tanımak ve sevmek, yolculuğun yalnızca başlangıcıdır.",
+  "ufuk": 0.5,
+  "ortam": "aksam.mp3",
+  "duvar": 30
+ }
+]

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mescid-i Aksa Sanal Gezi</title>
+<meta name="description" content="Mescid-i Aksa'yı 18 durakta, 360° panoramalar ve sesli anlatımla gezin. Bilgisayar, telefon ve Meta Quest (VR) ile çalışır.">
+<meta name="theme-color" content="#0b0d10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mescid-i Aksa Sanal Gezi">
+<meta property="og:description" content="18 durak, 360° panorama ve sesli anlatımla Mescid-i Aksa. VR gözlükle de gezilebilir.">
+<meta property="og:image" content="img_kucuk/paylas.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d10'/%3E%3Cpath d='M12 44h40v6H12zM18 44V32h28v12' fill='%23e9c46a'/%3E%3Cpath d='M18 32a14 13 0 0 1 28 0z' fill='%23e9c46a'/%3E%3Crect x='31' y='10' width='2' height='9' fill='%23e9c46a'/%3E%3C/svg%3E">
+<style>
+  :root { --altin: #e9c46a; --altin2: #f3d27a; --zemin: rgba(11,13,16,.72); --cizgi: rgba(255,255,255,.14); --yazi: #f1f1f1; --soluk: rgba(241,241,241,.66); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--yazi); font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  canvas { touch-action: none; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  button { font: inherit; color: inherit; }
+  .cam { background: var(--zemin); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); border: 1px solid var(--cizgi); }
+  .gizli { display: none !important; }
+  .ui { transition: opacity .5s; }
+  body.sakin #ust, body.sakin #alt { opacity: 0; pointer-events: none; }   /* altyazı ve harita açık kalır */
+
+  /* üst çubuk */
+  #ust { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    background: linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0)); }
+  #marka { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #marka svg { flex: none; }
+  #marka .b1 { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--altin); }
+  #marka .b2 { font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #ilerleme { flex: 1; height: 3px; background: rgba(255,255,255,.18); border-radius: 3px; overflow: hidden; min-width: 40px; max-width: 360px; margin-left: auto; }
+  #ilerleme i { display: block; height: 100%; width: 0; background: var(--altin); transition: width .6s; }
+  #sayac { font-variant-numeric: tabular-nums; color: var(--soluk); font-size: 14px; }
+  .araclar { display: flex; gap: 6px; }
+  .ikon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--cizgi);
+    background: rgba(255,255,255,.08); transition: background .2s, border-color .2s; position: relative; }
+  .ikon:hover { background: rgba(255,255,255,.18); }
+  .ikon.acik { border-color: var(--altin); color: var(--altin); }
+  .ikon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ikon[data-ipucu]:hover::after { content: attr(data-ipucu); position: absolute; top: 48px; right: 0; white-space: nowrap; font-size: 12px; padding: 5px 8px;
+    border-radius: 8px; background: rgba(0,0,0,.85); pointer-events: none; }
+
+  /* altyazı kartı */
+  #altyazi { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 4; width: min(760px, calc(100vw - 32px));
+    border-radius: 16px; padding: 16px 20px 14px; }
+  #altyazi h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--altin); }
+  #altyazi p { margin: 0; font-size: 17px; line-height: 1.55; }
+  #altyazi p span { transition: color .25s; color: rgba(241,241,241,.5); }
+  #altyazi p span.okundu { color: var(--yazi); }
+  #sesCubuk { height: 2px; margin-top: 12px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+  #sesCubuk i { display: block; height: 100%; width: 0; background: var(--altin); }
+  #altGizle { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 4px 10px 4px 8px;
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(0,0,0,.25); color: var(--yazi); font: 500 12px/1 inherit; cursor: pointer; }
+  #altGizle:hover { border-color: var(--altin); color: var(--altin); }
+  #altGizle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  #altyazi h2 { padding-right: 84px; }
+  #altGoster { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: var(--yazi); font: 500 13px/1 inherit; cursor: pointer; }
+  #altGoster:hover { border-color: var(--altin); color: var(--altin); }
+  #altGoster svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  /* alt: önceki / şerit / sonraki */
+  #alt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 10px 14px 14px; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.7)); }
+  .ok { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+  .ok svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ok:hover { border-color: var(--altin); }
+  #serit { flex: 1; display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; padding: 4px 2px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+  .kucuk { flex: none; width: 132px; border-radius: 10px; overflow: hidden; cursor: pointer; position: relative; border: 2px solid transparent; background: #111;
+    transition: transform .2s, border-color .2s; padding: 0; }
+  .kucuk:hover { transform: translateY(-2px); }
+  .kucuk.aktif { border-color: var(--altin); }
+  .kucuk img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .kucuk span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; font-size: 11.5px; line-height: 1.2; text-align: left;
+    background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.85)); }
+  .kucuk b { position: absolute; top: 5px; left: 6px; font-size: 11px; background: rgba(0,0,0,.6); border-radius: 6px; padding: 1px 6px; }
+
+  /* harita */
+  #harita { position: absolute; right: 18px; top: 74px; z-index: 6; width: 290px; border-radius: 16px; padding: 12px 12px 8px; }
+  #harita h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--altin); display: flex; justify-content: space-between; }
+  #harita h3 small { color: var(--soluk); letter-spacing: 0; text-transform: none; font-weight: 400; }
+  #harita svg { width: 100%; display: block; }
+  #harita .nokta { cursor: pointer; }
+  #harita .nokta circle { fill: #14161a; stroke: var(--altin); stroke-width: 1.8; r: 8.5; transition: r .2s; }
+  #harita .nokta text { fill: #fff; font-size: 9px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #harita .nokta.aktif circle { fill: var(--altin); r: 10.5; }
+  #harita .nokta.aktif text { fill: #000; font-weight: 700; }
+  #harita .nokta:hover circle { stroke-width: 2.5; }
+
+  /* giriş ekranı */
+  #giris { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden; background: #050607; transition: opacity .9s; }
+  #giris.kapan { opacity: 0; pointer-events: none; }
+  #giris .arka { position: absolute; inset: -30px; background: url(img_kucuk/kapak.jpg) center/cover; filter: blur(3px) brightness(.55); transform: scale(1.05);
+    animation: kayma 40s ease-in-out infinite alternate; }
+  @keyframes kayma { to { transform: scale(1.15) translateX(-2%); } }
+  #giris .icerik { position: relative; text-align: center; padding: 24px; max-width: 760px; }
+  #giris .ust { letter-spacing: .32em; text-transform: uppercase; color: var(--altin); font-size: 13px; }
+  #giris h1 { font-size: clamp(36px, 7vw, 76px); font-weight: 300; margin: 14px 0 6px; letter-spacing: .02em; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  #giris h1 b { font-weight: 600; }
+  #giris .alt { color: rgba(255,255,255,.82); font-size: 17px; line-height: 1.6; margin: 0 auto 28px; max-width: 560px; }
+  #giris .bilgiler { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; color: var(--soluk); font-size: 13px; margin-bottom: 30px; }
+  #giris .bilgiler span::before { content: "◆"; color: var(--altin); margin-right: 7px; font-size: 9px; vertical-align: 2px; }
+  .dugmeler { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .buyuk { border: 0; border-radius: 999px; padding: 15px 30px; font-size: 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+    transition: transform .2s, box-shadow .2s, opacity .2s; }
+  .buyuk:hover { transform: translateY(-1px); }
+  .buyuk:disabled { opacity: .5; cursor: wait; transform: none; }
+  .buyuk.ana { background: var(--altin); color: #15120a; box-shadow: 0 8px 30px rgba(233,196,106,.35); }
+  .buyuk.ikinci { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  #yukleme { margin: 22px auto 0; width: 220px; height: 3px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; }
+  #yukleme i { display: block; height: 100%; width: 0; background: var(--altin); transition: width .3s; }
+  #giris .not { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,.5); }
+
+  /* modal */
+  .modal { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+  .modal .kutu { width: min(620px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: auto; border-radius: 18px; padding: 22px 24px; }
+  .modal h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
+  .modal h4 { margin: 18px 0 6px; color: var(--altin); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .modal table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .modal td { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+  .modal td:first-child { width: 42%; color: var(--soluk); }
+  kbd { font: 12px ui-monospace, Consolas, monospace; padding: 2px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); }
+  .modal .kapat { float: right; }
+  .modal p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.8); }
+
+  /* bildirim */
+  #bildirim { position: absolute; left: 50%; top: 80px; transform: translate(-50%, -10px); z-index: 25; padding: 10px 16px; border-radius: 12px; font-size: 14px;
+    opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+  #bildirim.goster { opacity: 1; transform: translate(-50%, 0); }
+  #VRButton { display: none !important; }   /* VR'a giriş kendi düğmelerimizle */
+
+  @media (max-width: 760px) {
+    #ust { padding: 10px 10px; gap: 8px; }
+    #marka .b1, #ilerleme, #marka svg { display: none; }
+    #marka .b2 { font-size: 16px; }
+    .ikon { width: 38px; height: 38px; }
+    .araclar .masaustu { display: none; }
+    #altyazi { bottom: 118px; padding: 12px 14px; }
+    #altGoster { bottom: 118px; }
+    #altyazi p { font-size: 15px; }
+    .kucuk { width: 104px; }
+    .kucuk span { font-size: 10px; }
+    .ok { width: 40px; height: 40px; }
+    #harita { left: 10px; right: 10px; width: auto; top: 60px; }
+  }
+  @media (max-height: 520px) { #altyazi { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.js",
+  "three/addons/": "./lib/addons/"
+} }
+</script>
+</head>
+<body>
+
+<!-- GİRİŞ -->
+<div id="giris">
+  <div class="arka"></div>
+  <div class="icerik">
+    <div class="ust">360° Sanal Gezi</div>
+    <h1>Mescid-i <b>Aksa</b></h1>
+    <p class="alt">Kudüs'ün kalbindeki mukaddes alanı; kapılarından kubbelerine, Kubbetüssahra'dan Kıble Mescidi'ne kadar rehber eşliğinde gezin.</p>
+    <div class="bilgiler"><span>18 durak</span><span>Sesli anlatım</span><span>~12 dakika</span><span>VR gözlük desteği</span></div>
+    <div class="dugmeler">
+      <button class="buyuk ana" id="baslaBtn" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Geziye Başla</button>
+      <button class="buyuk ikinci gizli" id="vrGirisBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h18v9h-6l-3-3-3 3H3z"/></svg> VR Gözlükle Gez</button>
+    </div>
+    <div id="yukleme"><i></i></div>
+    <div class="not" id="girisNot">Hazırlanıyor…</div>
+  </div>
+</div>
+
+<!-- ÜST ÇUBUK -->
+<div id="ust" class="ui">
+  <div id="marka">
+    <svg width="34" height="34" viewBox="0 0 64 64"><path d="M12 44h40v6H12zM18 44V32h28v12" fill="#e9c46a"/><path d="M18 32a14 13 0 0 1 28 0z" fill="#e9c46a"/><rect x="31" y="10" width="2" height="9" fill="#e9c46a"/></svg>
+    <div><div class="b1">Mescid-i Aksa · Sanal Gezi</div><div class="b2" id="baslik">—</div></div>
+  </div>
+  <div id="ilerleme"><i></i></div>
+  <div id="sayac">1 / 17</div>
+  <div class="araclar">
+    <button class="ikon" id="otoBtn" data-ipucu="Otomatik rehberli gezi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg></button>
+    <button class="ikon acik" id="yaziBtn" data-ipucu="Altyazı (M)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h7"/></svg></button>
+    <button class="ikon" id="haritaBtn" data-ipucu="Harita (H)"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="ikon" id="sesBtn" data-ipucu="Ses"><svg viewBox="0 0 24 24" id="sesIkon"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <button class="ikon masaustu" id="tamBtn" data-ipucu="Tam ekran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ikon gizli" id="vrBtn" data-ipucu="VR gözlükle gez"><svg viewBox="0 0 24 24"><path d="M3 8h18v9h-6l-3-3-3 3H3z"/></svg></button>
+    <button class="ikon" id="yardimBtn" data-ipucu="Yardım (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/></svg></button>
+  </div>
+</div>
+
+<!-- ALTYAZI -->
+<div id="altyazi" class="cam ui"><button id="altGizle" title="Metni gizle (M)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>Gizle</button><h2 id="altBaslik"></h2><p id="altMetin"></p><div id="sesCubuk"><i></i></div></div>
+<button id="altGoster" class="cam ui gizli" title="Metni göster (M)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>Metni göster</button>
+
+<!-- ALT ŞERİT -->
+<div id="alt" class="ui">
+  <button class="ok cam" id="oncekiBtn" title="Önceki durak (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="serit"></div>
+  <button class="ok cam" id="sonrakiBtn" title="Sonraki durak (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<!-- HARİTA -->
+<div id="harita" class="cam ui gizli">
+  <h3>Harem-i Şerif <small>şematik, ölçeksiz</small></h3>
+  <svg viewBox="0 0 300 380" id="haritaSvg">
+    <defs><pattern id="tas" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#5a5547"/><path d="M0 8L8 0" stroke="#66604f" stroke-width="1"/></pattern></defs>
+    <!-- dış duvar (yaklaşık yamuk) -->
+    <path d="M48 22 L262 14 L270 362 L52 368 Z" fill="url(#tas)" stroke="#8d8466" stroke-width="2"/>
+    <!-- batı revak ve medreseler -->
+    <path d="M52 30 L52 300" stroke="#8f876e" stroke-width="7" stroke-dasharray="3 3"/>
+    <path d="M60 24 L200 19" stroke="#8f876e" stroke-width="6" stroke-dasharray="3 3"/>
+    <!-- platform -->
+    <rect x="98" y="120" width="112" height="122" rx="3" fill="#77705c" stroke="#d8cba0" stroke-width="1.5"/>
+    <!-- Kubbetüssahra -->
+    <polygon points="154,162 170,169 176,185 170,201 154,208 138,201 132,185 138,169" fill="#2f5f86" stroke="#e9c46a" stroke-width="1.5"/>
+    <circle cx="154" cy="185" r="9" fill="#e9c46a"/>
+    <!-- Kıble Mescidi -->
+    <rect x="128" y="318" width="54" height="44" fill="#8a8677" stroke="#e0d6b8" stroke-width="1.5"/>
+    <circle cx="155" cy="324" r="6" fill="#9aa0a6"/>
+    <!-- ağaçlar -->
+    <g fill="#5f8a4a"><circle cx="120" cy="272" r="5"/><circle cx="134" cy="284" r="5"/><circle cx="178" cy="276" r="5"/><circle cx="196" cy="290" r="5"/><circle cx="110" cy="296" r="4"/><circle cx="214" cy="266" r="4"/></g>
+    <!-- Burak duvarı vurgusu -->
+    <path d="M48 300 L50 352" stroke="#e9c46a" stroke-width="3" opacity=".6"/>
+    <text x="150" y="376" fill="#cfc4a0" font-size="8" text-anchor="middle">GÜNEY · KIBLE</text>
+    <text x="150" y="10" fill="#cfc4a0" font-size="8" text-anchor="middle">KUZEY</text>
+    <text x="294" y="190" fill="#cfc4a0" font-size="8" text-anchor="middle" transform="rotate(90 294 190)">DOĞU · ZEYTİN DAĞI →</text>
+    <g id="noktalar"></g>
+  </svg>
+</div>
+
+<!-- YARDIM -->
+<div id="yardim" class="modal gizli">
+  <div class="kutu cam">
+    <button class="ikon kapat" id="yardimKapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Nasıl gezilir?</h2>
+    <h4>Bilgisayar</h4>
+    <table>
+      <tr><td>Etrafa bakmak</td><td>Fareyle sürükleyin · tekerlek ile yakınlaşın</td></tr>
+      <tr><td>Önceki / sonraki durak</td><td><kbd>←</kbd> <kbd>→</kbd> veya alttaki oklar</td></tr>
+      <tr><td>Durağa atlamak</td><td>Alttaki küçük resimler veya harita</td></tr>
+      <tr><td>Altyazı · Harita · Tam ekran</td><td><kbd>M</kbd> · <kbd>H</kbd> · <kbd>F</kbd></td></tr>
+      <tr><td>Otomatik gezi</td><td><kbd>A</kbd> — anlatım bitince sonraki durağa geçer</td></tr>
+    </table>
+    <h4>Telefon / tablet</h4>
+    <table><tr><td>Etrafa bakmak</td><td>Parmakla sürükleyin · iki parmakla yakınlaşın</td></tr></table>
+    <h4>VR gözlük (Meta Quest)</h4>
+    <table>
+      <tr><td>Sonraki durak</td><td><kbd>B</kbd> / <kbd>Y</kbd> veya tetik</td></tr>
+      <tr><td>Önceki durak</td><td><kbd>A</kbd> / <kbd>X</kbd></td></tr>
+      <tr><td>Metni gizle / göster</td><td>Kavrama (grip)</td></tr>
+      <tr><td>Göz yüksekliği</td><td>Çubuk yukarı / aşağı</td></tr>
+    </table>
+    <p>Panoramalar yapay zekâ ile üretilmiş temsilî görsellerdir; mimari ayrıntılar birebir değildir. Anlatım: ElevenLabs. Ortam sesleri ve müzik: Epidemic Sound.</p>
+  </div>
+</div>
+
+<div id="bildirim" class="cam"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+const $ = id => document.getElementById(id);
+const yuklemeCubuk = $('yukleme').firstElementChild;
+const DURAKLAR = await (await fetch('duraklar.json?t=' + Date.now())).json();
+yuklemeCubuk.style.width = '20%';
+
+// harita konumları (şematik, ölçeksiz; id → x,y). Kudüs manzarası ve kapanış: Zeytin Dağı (doğu, harita dışı ok)
+const KONUM = { S00: [286, 120], S01: [62, 330], S02D: [30, 240], S02: [66, 240], S03: [84, 226], S04: [78, 198], S05: [66, 150], S06: [104, 196],
+  S07: [128, 146], S08: [154, 172], S09: [184, 186], S10: [154, 196], S12: [154, 250], S13: [150, 282], S14A: [155, 306], S14B: [155, 342], S16: [196, 140] };
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');   // baş = küre merkezi
+renderer.xr.setFramebufferScaleFactor(1.4);   // Quest 2'de daha keskin
+renderer.xr.setFoveation(0.3);
+document.body.prepend(renderer.domElement);
+const vrDugme = VRButton.createButton(renderer);  // gizli; kendi düğmelerimiz bunu tıklar
+document.body.appendChild(vrDugme);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(80, innerWidth / innerHeight, 0.1, 2000);
+let zoom = 1;   // 1 = varsayılan, <1 yakın, >1 geniş (durağın "genis" değeri)
+const varsayilanZoom = d => d.genis || 1;
+function aciAyarla() {
+  camera.aspect = innerWidth / innerHeight;
+  // geniş ekranda yatay açı 100°'yi geçmesin (kenarlar gerilmesin); zoom ile daralır
+  const temel = Math.min(80, 2 * Math.atan(Math.tan(50 * Math.PI / 180) / camera.aspect) * 180 / Math.PI);
+  camera.fov = Math.max(30, Math.min(105, temel * zoom));
+  camera.updateProjectionMatrix();
+}
+aciAyarla();
+camera.layers.enable(1);                       // masaüstünde sol göz
+
+// ---------- ZEMİNE OTURTULMUŞ PANORAMA (tek görsel + basit geometri) ----------
+// Küre: zemin göz hizasının GOZ_Y metre altında düz, durağın "duvar" uzaklığından ötesi dik silindir.
+// Derinliği gözlüğün kendi stereosu verir (boy doğru, göz yormaz); küre başı izler (bükülme görünmez).
+const STEREO = false;
+const UZAK_R = 80, YAKIN_R = 0.6;
+let GOZ_Y = parseFloat(localStorage.getItem('gozY') || '1.6');
+const geometriler = [];
+
+function ornekle(D, u, v) {
+  const x = ((u % 1) + 1) % 1 * (D.w - 1), y = Math.min(D.h - 1, Math.max(0, (1 - v) * (D.h - 1)));
+  const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(D.w - 1, x0 + 1), y1 = Math.min(D.h - 1, y0 + 1);
+  const fx = x - x0, fy = y - y0, g = (a, b) => D.d[b * D.w + a];
+  return (g(x0, y0) * (1 - fx) + g(x1, y0) * fx) * (1 - fy) + (g(x0, y1) * (1 - fx) + g(x1, y1) * fx) * fy;
+}
+const DUVAR_R = 40;
+let alanOnbellek = null;
+function uzaklikAlani(ofs) {
+  // durak başına duvar uzaklığı ("duvar", metre) ve "yakin" aralıkları: zemin düz, ötesi dik silindir
+  const d = DURAKLAR[sira] || {}, duvar = d.duvar ?? 20, yakin = d.yakin || [], W = 512, H = 256;
+  const anahtar = `${GOZ_Y}|${ofs}|${sira}`;
+  if (alanOnbellek && alanOnbellek.anahtar === anahtar) return alanOnbellek.A;
+  const sutun = new Float32Array(W);
+  for (let x = 0; x < W; x++) {
+    const u = x / (W - 1); let m = duvar;
+    for (let [u1, u2, r] of yakin) {
+      if (r < 1) r = GOZ_Y / Math.tan(Math.max(0.03, (r - 0.5 + ofs) * Math.PI));
+      const gec = 0.03, ic = Math.min(u - u1, u2 - u) / gec;
+      if (ic > 0) m = Math.min(m, duvar + (r - duvar) * Math.min(1, ic));
+    }
+    sutun[x] = m;
+  }
+  const A = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const el = ((1 - y / (H - 1)) - ofs - 0.5) * Math.PI, cs = Math.max(0.05, Math.cos(el));
+    for (let x = 0; x < W; x++) {
+      const dv = sutun[x];
+      const R = el < 0 && GOZ_Y / Math.tan(-el) < dv ? GOZ_Y / Math.sin(-el) : Math.min(UZAK_R, dv / cs);
+      A[y * W + x] = Math.log(Math.max(YAKIN_R, R));
+    }
+  }
+  const sonuc = { w: W, h: H, d: A };
+  alanOnbellek = { anahtar, A: sonuc };
+  return sonuc;
+}
+function sekillendir(g) {
+  const p = g.attributes.position, uv = g.attributes.uv, n = p.count;
+  if (!g.userData.yon) {
+    const y = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const v = new THREE.Vector3().fromBufferAttribute(p, i).normalize();
+      y[i * 3] = v.x; y[i * 3 + 1] = v.y; y[i * 3 + 2] = v.z;
+    }
+    g.userData.yon = y;
+  }
+  const Y = g.userData.yon;
+  const ofs = solKure?.material.map ? solKure.material.map.offset.y : 0;
+  const A = uzaklikAlani(ofs);
+  for (let i = 0; i < n; i++) {
+    const dy = Y[i * 3 + 1];
+    let R;
+    if (dy < -0.42) R = GOZ_Y / -dy;
+    else if (A) R = Math.exp(ornekle(A, uv.getX(i), uv.getY(i) + ofs));
+    else R = dy < 0 ? Math.min(DUVAR_R, GOZ_Y / -dy) : DUVAR_R;
+    p.setXYZ(i, Y[i * 3] * R, dy * R, Y[i * 3 + 2] * R);
+  }
+  p.needsUpdate = true; g.computeBoundingSphere();
+}
+function zemineOturt() { geometriler.forEach(sekillendir); }
+
+function kure(katman) {
+  const g = new THREE.SphereGeometry(1, 192, 128);
+  g.scale(-1, 1, 1);
+  geometriler.push(g);
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const k = new THREE.Mesh(g, m);
+  k.layers.set(katman);
+  k.rotation.y = -Math.PI / 2;                 // panoramanın ortası tam önde
+  scene.add(k);
+  return k;
+}
+const solKure = kure(1), sagKure = kure(2);
+window.__sahne = { scene, camera, renderer, solKure, git: i => git(i) };   // tanı
+
+const karartma = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8),
+  new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 1, depthTest: false }));
+karartma.renderOrder = 10;
+camera.add(karartma);
+scene.add(camera);
+
+// ---------- VR İÇİ METİN PANELİ (aşağıya bakınca okunur) ----------
+const pc = document.createElement('canvas'); pc.width = 2048; pc.height = 640;
+const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
+const panel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.0),
+  new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthTest: false }));
+panel.renderOrder = 5;
+panel.position.set(0, -1.15, -3.0);
+panel.lookAt(0, 0, 0);
+panel.visible = false;
+scene.add(panel);
+
+function satirla(ctx, metin, x, y, gen, ara) {
+  const kel = metin.split(' '); let s = '';
+  for (const k of kel) {
+    const d = s ? s + ' ' + k : k;
+    if (ctx.measureText(d).width > gen && s) { ctx.fillText(s, x, y); y += ara; s = k; } else s = d;
+  }
+  if (s) ctx.fillText(s, x, y);
+}
+function satirSay(ctx, metin, gen) {
+  let n = 1, s = '';
+  for (const k of metin.split(' ')) { const d = s ? s + ' ' + k : k; if (ctx.measureText(d).width > gen && s) { n++; s = k; } else s = d; }
+  return n;
+}
+function paneliCiz(d, i) {
+  const c = pc.getContext('2d');
+  c.clearRect(0, 0, pc.width, pc.height);
+  c.fillStyle = 'rgba(11,13,16,0.78)';
+  c.beginPath(); c.roundRect(0, 0, pc.width, pc.height, 48); c.fill();
+  c.fillStyle = '#e9c46a'; c.fillRect(70, 70, 8, 56);
+  c.fillStyle = '#f3d27a'; c.font = '600 60px "Segoe UI", system-ui, sans-serif';
+  c.fillText(d.ad, 100, 118);
+  c.fillStyle = 'rgba(255,255,255,0.55)'; c.font = '40px "Segoe UI", system-ui, sans-serif';
+  c.textAlign = 'right'; c.fillText(`${i + 1} / ${DURAKLAR.length}`, pc.width - 70, 118); c.textAlign = 'left';
+  c.fillStyle = '#f2f2f2';
+  let fs = 46;
+  for (; fs > 30; fs -= 2) { c.font = fs + 'px "Segoe UI", system-ui, sans-serif'; if (satirSay(c, d.metin, pc.width - 140) * fs * 1.3 <= 400) break; }
+  satirla(c, d.metin, 70, 150 + fs, pc.width - 140, Math.round(fs * 1.3));
+  c.fillStyle = 'rgba(255,255,255,0.5)'; c.font = '34px "Segoe UI", system-ui, sans-serif';
+  c.fillText('B / Y · tetik: sonraki      A / X: önceki      kavrama: metni gizle      çubuk: boy', 70, pc.height - 40);
+  ptex.needsUpdate = true;
+}
+
+const yukleyici = new THREE.TextureLoader();
+function doku(url) {
+  return new Promise((ok, hata) => yukleyici.load(url, t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    ok(t);
+  }, undefined, hata));
+}
+
+// ---------- SES: anlatıcı + fon müziği + ortam sesi + geçiş adımları ----------
+function sesYap(loop = false) { const a = new Audio(); a.loop = loop; a.preload = 'auto'; a.volume = 0; return a; }
+const anlatici = sesYap();
+const muzik = sesYap(true); muzik.src = 'muzik/fon.mp3';
+const ortamA = sesYap(true), ortamB = sesYap(true); let ortamAktif = ortamA;
+const adim = sesYap(); adim.src = 'sfx/adim.mp3';
+const SEVIYE = { anlatici: 1.0, muzik: 0.16, muzikAlcak: 0.07, ortam: 0.35, adim: 0.45 };
+const hedefSes = new Map([[anlatici, 0], [muzik, 0], [ortamA, 0], [ortamB, 0], [adim, 0]]);
+let sesAcik = false, sessiz = localStorage.getItem('sessiz') === '1';
+function sesBaslat() {            // tarayıcı ilk etkileşimden sonra izin verir
+  if (sesAcik || !basladi) return; sesAcik = true;
+  muzik.play().catch(() => {}); hedefSes.set(muzik, SEVIYE.muzik);
+  ortamCal(DURAKLAR[sira]); anlaticiCal(DURAKLAR[sira]);
+}
+function ortamCal(d) {
+  if (!sesAcik) return;
+  const yeni = ortamAktif === ortamA ? ortamB : ortamA;
+  hedefSes.set(ortamAktif, 0);
+  if (d.ortam) {
+    if (!yeni.src.endsWith(d.ortam)) yeni.src = `sfx/${d.ortam}`;
+    yeni.play().catch(() => {}); hedefSes.set(yeni, SEVIYE.ortam);
+  }
+  ortamAktif = yeni;
+}
+let anlatimZamanlayici = 0, anlatimBekci = 0, ilkAnlatim = true;
+function anlatimOynat(deneme = 0) {
+  const p = anlatici.play();
+  if (p) p.catch(e => { if (e.name === 'NotAllowedError') sesEngellendi(); });
+  // takılma bekçisi: 2 sn sonra hâlâ ilerlemiyorsa yeniden yükle ve tekrar dene (en çok 2 kez)
+  clearTimeout(anlatimBekci);
+  const t0 = anlatici.currentTime;
+  anlatimBekci = setTimeout(() => {
+    if (!anlatici.paused && !anlatici.ended && anlatici.currentTime <= t0 + 0.05 && deneme < 2) {
+      const s = anlatici.src; anlatici.src = s; anlatici.load(); anlatimOynat(deneme + 1);
+    }
+  }, 2000);
+}
+function anlaticiCal(d) {
+  if (!sesAcik || !d.ses) return;
+  clearTimeout(anlatimZamanlayici);
+  anlatici.src = `ses/${d.ses}`; anlatici.volume = sessiz ? 0 : SEVIYE.anlatici;
+  hedefSes.set(anlatici, SEVIYE.anlatici);
+  if (ilkAnlatim) { ilkAnlatim = false; anlatimOynat(); return; }   // ilk tıklamanın içinde hemen başlat (tarayıcı izni)
+  anlatimZamanlayici = setTimeout(() => anlatimOynat(), 600);
+}
+function sesEngellendi() {
+  const b = $('bildirim'); b.textContent = '🔊 Anlatımı duymak için dokunun'; b.classList.add('goster'); b.style.pointerEvents = 'auto'; b.style.cursor = 'pointer';
+  b.onclick = () => { b.classList.remove('goster'); b.style.pointerEvents = 'none'; anlatimOynat(); muzik.play().catch(() => {}); };
+}
+anlatici.addEventListener('play', () => hedefSes.set(muzik, SEVIYE.muzikAlcak));
+anlatici.addEventListener('ended', () => { hedefSes.set(muzik, SEVIYE.muzik); otoPlanla(); });
+window.__ses = { anlatici, muzik, ortamA, ortamB, adim, hedefSes, acik: () => sesAcik };   // tanı
+function sesAdim(dt) {            // render döngüsünde yumuşak ses geçişi
+  const carpan = sessiz ? 0 : 1;
+  for (const [el, h] of hedefSes) {
+    const v = el.volume, s = Math.min(1, dt * 1.6), hh = h * carpan;
+    el.volume = Math.max(0, Math.min(1, v + (hh - v) * s));
+    if (h === 0 && el.volume < 0.01 && !el.paused && el !== anlatici && el !== adim) el.pause();
+  }
+}
+
+const GORSEL_SURUM = 'web3';
+let sira = 0, mesgul = false, basladi = false;
+const onbellek = new Map();
+function getir(i) {
+  if (!onbellek.has(i)) {
+    const d = DURAKLAR[i];
+    onbellek.set(i, Promise.all([
+      STEREO
+        ? Promise.all([doku(`img/${d.id}_L.jpg?v=${GORSEL_SURUM}`), doku(`img/${d.id}_R.jpg?v=${GORSEL_SURUM}`)])
+        : doku(`img_mono/${d.id}.jpg?v=${GORSEL_SURUM}`).then(t => [t, t]),
+      null
+    ]).then(([[L, R], D]) => [L, R, D]).catch(e => { onbellek.delete(i); throw e; }));
+  }
+  return onbellek.get(i);
+}
+function temizle(i) {
+  for (const [k, p] of onbellek) if (Math.abs(k - i) > 1 && !(i === DURAKLAR.length - 1 && k === 0)) { p.then(ts => ts.forEach(t => t?.dispose?.())); onbellek.delete(k); }
+}
+
+// ---------- UFUK ----------
+const bakisNoktasi = new THREE.Vector3();
+let ufukAyar = parseFloat(localStorage.getItem('ufukAyar') || '0');
+function ufkuUygula() {
+  // ufuk kaydırması yalnız VR'da (boy hissi için); düz ekranda düz çizgileri büküyordu → 0
+  const d = DURAKLAR[sira], ofs = renderer.xr.isPresenting ? 0.5 - (d.ufuk ?? 0.55) + ufukAyar : 0;
+  for (const k of [solKure, sagKure]) if (k.material.map) k.material.map.offset.y = ofs;
+  zemineOturt();
+  const [gu, gm] = d.geri || [0.5, 0];
+  bakisNoktasi.set(Math.sin(2 * Math.PI * gu) * gm, -(d.alcal || 0), -Math.cos(2 * Math.PI * gu) * gm);
+  // düz ekranda kamera merkezde kalır (kaydırma görüntüyü büker); "uzaklık" hissi durağın "genis" görüş açısıyla verilir
+  if (!renderer.xr.isPresenting) { camera.position.set(0, 0, 0); solKure.position.set(0, 0, 0); sagKure.position.set(0, 0, 0); }
+}
+
+// Not: VR oturumunda window.requestAnimationFrame durur; kararma render döngüsünde ilerler.
+// Kare çizimi durursa (ör. Link/sistem penceresi öne geçince) kararma yarıda kalmasın: zamanlayıcı yedeği bitirir.
+let kararmaIs = null;
+function solgun(hedef, ms) {
+  return new Promise(ok => {
+    const is = { bas: karartma.material.opacity, hedef, ms, t0: performance.now(), ok };
+    kararmaIs = is;
+    setTimeout(() => { if (kararmaIs === is) { karartma.material.opacity = hedef; kararmaIs = null; ok(); } }, ms + 120);
+  });
+}
+function kararmaAdim() {
+  if (!kararmaIs) return;
+  const k = kararmaIs, x = Math.min(1, (performance.now() - k.t0) / k.ms);
+  const e = x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;   // yumuşak geçiş
+  karartma.material.opacity = k.bas + (k.hedef - k.bas) * e;
+  if (x >= 1) { kararmaIs = null; k.ok(); }
+}
+// Geçiş sürerken basılan tuş kaybolmasın (son istek sıraya alınır); bir geçiş 12 sn'den uzun sürerse kilit açılır.
+let bekleyen = null, mesgulT0 = 0;
+async function git(i) {
+  if (mesgul && performance.now() - mesgulT0 < 12000) { bekleyen = i; return; }
+  mesgul = true; mesgulT0 = performance.now(); bekleyen = null;
+  try { await gitIc(i); } catch (e) { console.error(e); karartma.material.opacity = 0; bildir('Görsel yüklenemedi, tekrar deneyin.'); }
+  finally {
+    mesgul = false;
+    if (bekleyen !== null) { const b = (bekleyen + DURAKLAR.length) % DURAKLAR.length; bekleyen = null; if (b !== sira) git(b); }
+  }
+}
+async function gitIc(i) {
+  i = (i + DURAKLAR.length) % DURAKLAR.length;
+  clearTimeout(otoZamanlayici);
+  hedefSes.set(anlatici, 0);
+  if (sesAcik) { adim.currentTime = 0; adim.volume = sessiz ? 0 : SEVIYE.adim; hedefSes.set(adim, SEVIYE.adim); adim.play().catch(() => {}); }
+  await solgun(1, 550);
+  anlatici.pause();
+  const [L, R] = await getir(i);
+  solKure.material.map = L; solKure.material.needsUpdate = true;
+  sagKure.material.map = R; sagKure.material.needsUpdate = true;
+  sira = i; const d = DURAKLAR[i];
+  yaw = 0; pitch = 0; zoom = varsayilanZoom(d); aciAyarla(); hiz = 0;
+  ufkuUygula();
+  paneliCiz(d, i); panel.visible = panelAcik && renderer.xr.isPresenting;
+  arayuzGuncelle(d, i);
+  ortamCal(d);
+  hedefSes.set(adim, 0);
+  await solgun(0, 900);
+  anlaticiCal(d);
+  temizle(i); getir((i + 1) % DURAKLAR.length);
+}
+
+function gozYAyarla(d) {
+  GOZ_Y = Math.max(0.8, Math.min(2.4, GOZ_Y + d));
+  localStorage.setItem('gozY', GOZ_Y.toFixed(2));
+  zemineOturt();
+}
+
+// ---------- ARAYÜZ ----------
+const serit = $('serit'), noktalar = $('noktalar');
+const kucukler = DURAKLAR.map((d, i) => {
+  const b = document.createElement('button');
+  b.className = 'kucuk'; b.title = d.ad;
+  b.innerHTML = `<img loading="lazy" src="img_kucuk/${d.id}.jpg" alt=""><b>${i + 1}</b><span>${d.ad}</span>`;
+  b.onclick = () => { etkilesim(); git(i); };
+  serit.appendChild(b);
+  return b;
+});
+const haritaNoktalari = DURAKLAR.map((d, i) => {
+  if (i === DURAKLAR.length - 1 && d.id === DURAKLAR[0].id) return null;   // kapanış = açılış noktası
+  const [x, y] = KONUM[d.id] || [150, 190];
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'nokta');
+  g.innerHTML = `<title>${i + 1}. ${d.ad}</title><circle cx="${x}" cy="${y}" r="8.5"/><text x="${x}" y="${y}">${i + 1}</text>`;
+  g.addEventListener('click', () => { etkilesim(); git(i); });
+  noktalar.appendChild(g);
+  return g;
+});
+
+let panelAcik = localStorage.getItem('metinAcik') !== '0';
+function metinDegistir(acik = !panelAcik) {
+  panelAcik = acik; localStorage.setItem('metinAcik', acik ? '1' : '0');
+  panel.visible = acik && renderer.xr.isPresenting;
+  $('altyazi').classList.toggle('gizli', !acik);
+  $('yaziBtn').classList.toggle('acik', acik);
+  $('altGoster').classList.toggle('gizli', acik);
+}
+function haritaDegistir(acik = $('harita').classList.contains('gizli')) {
+  $('harita').classList.toggle('gizli', !acik); $('haritaBtn').classList.toggle('acik', acik);
+}
+let kelimeler = [];
+function arayuzGuncelle(d, i) {
+  $('baslik').textContent = d.ad;
+  $('sayac').textContent = `${i + 1} / ${DURAKLAR.length}`;
+  $('ilerleme').firstElementChild.style.width = ((i + 1) / DURAKLAR.length * 100) + '%';
+  $('altBaslik').textContent = `${i + 1}. Durak · ${d.ad}`;
+  $('altMetin').innerHTML = '';
+  kelimeler = d.metin.split(' ').map(k => { const s = document.createElement('span'); s.textContent = k + ' '; $('altMetin').appendChild(s); return s; });
+  $('sesCubuk').firstElementChild.style.width = '0';
+  kucukler.forEach((k, j) => k.classList.toggle('aktif', j === i));
+  kucukler[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  haritaNoktalari.forEach((n, j) => n?.classList.toggle('aktif', j === i || (i === DURAKLAR.length - 1 && j === 0)));
+  document.title = `${d.ad} · Mescid-i Aksa Sanal Gezi`;
+}
+// anlatım ilerledikçe okunan kelimeler belirginleşir (karakter oranına göre yaklaşık eşleme)
+function altyaziAdim() {
+  if (!anlatici.duration || !kelimeler.length) return;
+  const x = Math.min(1, anlatici.currentTime / anlatici.duration);
+  $('sesCubuk').firstElementChild.style.width = (x * 100) + '%';
+  const toplam = kelimeler.reduce((a, s) => a + s.textContent.length, 0);
+  let say = 0;
+  for (const s of kelimeler) { say += s.textContent.length; s.classList.toggle('okundu', say / toplam <= x + 0.02); }
+}
+
+// otomatik rehberli gezi: anlatım bitince 5 sn sonra sonraki durak
+let oto = false, otoZamanlayici = 0;
+function otoDegistir(acik = !oto) {
+  oto = acik; $('otoBtn').classList.toggle('acik', oto);
+  bildir(oto ? 'Otomatik gezi açık: anlatım bitince sonraki durağa geçilir' : 'Otomatik gezi kapalı');
+  if (oto && anlatici.ended) otoPlanla();
+  if (!oto) clearTimeout(otoZamanlayici);
+}
+function otoPlanla() {
+  clearTimeout(otoZamanlayici);
+  if (oto && sira < DURAKLAR.length - 1) otoZamanlayici = setTimeout(() => git(sira + 1), 5000);
+}
+
+function sesDegistir() {
+  sessiz = !sessiz; localStorage.setItem('sessiz', sessiz ? '1' : '0'); sesIkonu();
+}
+function sesIkonu() {
+  $('sesBtn').classList.toggle('acik', sessiz);
+  $('sesIkon').innerHTML = sessiz
+    ? '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/>'
+    : '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>';
+}
+sesIkonu();
+
+let bildirimZ = 0;
+function bildir(m) { const b = $('bildirim'); b.textContent = m; b.classList.add('goster'); clearTimeout(bildirimZ); bildirimZ = setTimeout(() => b.classList.remove('goster'), 2600); }
+
+// hareketsiz kalınca arayüz sakinleşir (yalnız panorama)
+let sonEtkilesim = performance.now();
+function etkilesim() { sonEtkilesim = performance.now(); document.body.classList.remove('sakin'); if (basladi) sesBaslat(); }
+
+// ---------- KUMANDA (VR) ----------
+// xr-standard: 0 tetik = sonraki, 4 A/X = önceki, 5 B/Y = sonraki, 1 grip = metin, çubuk = göz yüksekliği
+const onceki = new Map();
+function kumandaOku(dt) {
+  const oturum = renderer.xr.getSession(); if (!oturum) return;
+  for (const kaynak of oturum.inputSources) {
+    const gp = kaynak.gamepad; if (!gp) continue;
+    const eski = onceki.get(kaynak) || [];
+    const bas = gp.buttons.map(b => b.pressed);
+    const yeni = n => bas[n] && !eski[n];
+    sesBaslat();
+    if (yeni(0) || yeni(5)) git(sira + 1);
+    if (yeni(4)) git(sira - 1);
+    if (yeni(1) || yeni(3)) metinDegistir();
+    const y = gp.axes[3] || 0;
+    if (Math.abs(y) > 0.5) gozYAyarla((y > 0 ? -1 : 1) * 0.4 * dt);
+    onceki.set(kaynak, bas);
+  }
+}
+
+// ---------- MASAÜSTÜ / DOKUNMATİK ----------
+let surukle = null, yaw = 0, pitch = 0, hiz = 0, sonX = 0, sonT = 0;
+const dokunuslar = new Map(); let pinch = null;
+for (const id of ['ust', 'alt', 'altyazi', 'altGoster', 'harita', 'yardim', 'giris'])
+  for (const t of ['pointerdown', 'wheel']) $(id).addEventListener(t, e => e.stopPropagation());
+renderer.domElement.addEventListener('pointerdown', e => {
+  etkilesim();
+  dokunuslar.set(e.pointerId, [e.clientX, e.clientY]);
+  if (dokunuslar.size === 2) { const [a, b] = [...dokunuslar.values()]; pinch = [Math.hypot(a[0] - b[0], a[1] - b[1]), zoom]; surukle = null; return; }
+  surukle = [e.clientX, e.clientY, yaw, pitch]; hiz = 0; sonX = e.clientX; sonT = performance.now();
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+addEventListener('pointerup', e => { dokunuslar.delete(e.pointerId); if (dokunuslar.size < 2) pinch = null; surukle = null; });
+addEventListener('pointercancel', e => { dokunuslar.delete(e.pointerId); pinch = null; surukle = null; });
+addEventListener('pointermove', e => {
+  etkilesim();
+  if (dokunuslar.has(e.pointerId)) dokunuslar.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && dokunuslar.size === 2) { const [a, b] = [...dokunuslar.values()]; zoom = Math.max(0.4, Math.min(varsayilanZoom(DURAKLAR[sira]), pinch[1] * pinch[0] / Math.hypot(a[0] - b[0], a[1] - b[1]))); aciAyarla(); return; }
+  if (!surukle) return;
+  const k = 0.0042 * camera.fov / 80;
+  yaw = surukle[2] + (e.clientX - surukle[0]) * k;
+  pitch = Math.max(-1.4, Math.min(1.4, surukle[3] + (e.clientY - surukle[1]) * k));
+  const t = performance.now(); if (t > sonT) { hiz = (e.clientX - sonX) * k / ((t - sonT) / 1000); sonX = e.clientX; sonT = t; }
+});
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); etkilesim(); zoom = Math.max(0.4, Math.min(varsayilanZoom(DURAKLAR[sira]), zoom * (e.deltaY > 0 ? 1.08 : 0.92))); aciAyarla(); }, { passive: false });
+renderer.domElement.addEventListener('dblclick', () => { const v = varsayilanZoom(DURAKLAR[sira]); zoom = zoom < v * 0.95 ? v : 0.55; aciAyarla(); });
+
+function tamEkran() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+$('oncekiBtn').onclick = () => { etkilesim(); git(sira - 1); };
+$('sonrakiBtn').onclick = () => { etkilesim(); git(sira + 1); };
+$('yaziBtn').onclick = () => metinDegistir();
+$('altGizle').onclick = () => metinDegistir(false);
+$('altGoster').onclick = () => metinDegistir(true);
+$('haritaBtn').onclick = () => haritaDegistir();
+$('otoBtn').onclick = () => { etkilesim(); otoDegistir(); };
+$('sesBtn').onclick = () => { etkilesim(); sesDegistir(); };
+$('tamBtn').onclick = tamEkran;
+$('yardimBtn').onclick = () => $('yardim').classList.remove('gizli');
+$('yardimKapat').onclick = () => $('yardim').classList.add('gizli');
+$('yardim').onclick = e => { if (e.target === $('yardim')) $('yardim').classList.add('gizli'); };
+addEventListener('keydown', e => {
+  if (!basladi) { if (e.key === 'Enter' && !$('baslaBtn').disabled) basla(); return; }
+  etkilesim();
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); git(sira + 1); }
+  if (e.key === 'ArrowLeft') git(sira - 1);
+  if (e.key === 'm' || e.key === 'M') metinDegistir();
+  if (e.key === 'h' || e.key === 'H') haritaDegistir();
+  if (e.key === 'f' || e.key === 'F') tamEkran();
+  if (e.key === 'a' || e.key === 'A') otoDegistir();
+  if (e.key === '?') $('yardim').classList.toggle('gizli');
+  if (e.key === 'Escape') $('yardim').classList.add('gizli');
+  if (e.key === 'PageUp') gozYAyarla(0.05);
+  if (e.key === 'PageDown') gozYAyarla(-0.05);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.key === 'ArrowUp' ? 0.08 : -0.08)));
+});
+addEventListener('resize', () => { aciAyarla(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------- VR ----------
+function vrGir() { basla(true); vrDugme.click(); }
+renderer.xr.addEventListener('sessionstart', () => {
+  camera.position.set(0, 0, 0); sesBaslat(); ufkuUygula();
+  panel.visible = panelAcik;
+});
+renderer.xr.addEventListener('sessionend', () => { ufkuUygula(); panel.visible = false; });
+if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+  if (!ok) return;
+  $('vrGirisBtn').classList.remove('gizli'); $('vrBtn').classList.remove('gizli');
+}).catch(() => {});
+$('vrGirisBtn').onclick = vrGir;
+$('vrBtn').onclick = () => vrDugme.click();
+
+// Küre başın konumunu izler: kafa kayınca panoramanın bükülmesi görünmez, iki göz arasındaki stereo korunur.
+const TAKIP = 1.0, basPos = new THREE.Vector3();
+function basiTakipEt() {
+  if (!renderer.xr.isPresenting) return;
+  const cams = renderer.xr.getCamera().cameras;
+  if (!cams || !cams.length) return;
+  basPos.set(0, 0, 0);
+  for (const c of cams) basPos.add(new THREE.Vector3().setFromMatrixPosition(c.matrix));
+  basPos.multiplyScalar(TAKIP / cams.length).sub(bakisNoktasi);
+  solKure.position.copy(basPos); sagKure.position.copy(basPos);
+}
+
+// ---------- GİRİŞ ----------
+function basla(vr = false) {
+  if (basladi) return; basladi = true;
+  $('giris').classList.add('kapan');
+  setTimeout(() => $('giris').remove(), 1000);
+  sesBaslat();
+  if (!vr) bildir('Sürükleyerek etrafa bakın · ← → ile durak değiştirin');
+  sonEtkilesim = performance.now();
+}
+$('baslaBtn').onclick = () => basla();
+getir(0).then(() => {
+  yuklemeCubuk.style.width = '100%';
+  $('baslaBtn').disabled = false;
+  $('girisNot').textContent = navigator.xr ? 'Kulaklıkla dinlemeniz önerilir.' : 'Kulaklıkla dinlemeniz önerilir.';
+  git(0);
+}).catch(() => { $('girisNot').textContent = 'Görseller yüklenemedi. Sayfayı yenileyin.'; });
+getir(1);
+metinDegistir(panelAcik);
+
+let onceZaman = performance.now(), sonKare = performance.now();
+// Kare çizimi durursa (sistem penceresi öne geçince vb.) ses geçişleri ve kararma yine ilerlesin
+setInterval(() => {
+  if (performance.now() - sonKare < 250) return;
+  sesAdim(0.1); kararmaAdim(); altyaziAdim();
+}, 100);
+renderer.setAnimationLoop(() => {
+  const simdi = performance.now(), dt = Math.min(0.1, (simdi - onceZaman) / 1000); onceZaman = simdi; sonKare = simdi;
+  kararmaAdim();
+  kumandaOku(dt);
+  basiTakipEt();
+  sesAdim(dt);
+  altyaziAdim();
+  if (!renderer.xr.isPresenting && !window.__serbest) {
+    if (!surukle && Math.abs(hiz) > 0.001) { yaw += hiz * dt; hiz *= Math.pow(0.04, dt); }      // sürükleme ataleti
+    const bos = simdi - sonEtkilesim;
+    if (basladi && !surukle && bos > 6000) { yaw += 0.035 * dt * Math.min(1, (bos - 6000) / 3000); }   // boşta yavaş dönüş
+    if (basladi && bos > 9000 && !$('harita').matches(':hover')) document.body.classList.add('sakin');
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
